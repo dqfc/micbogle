@@ -8,7 +8,8 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write # to attach the packages to a release
+  contents: write # to attach the packages to a release, and update the apt repository
+  pages: write # to rebuild the website afterwards
 
 jobs:
   build:
@@ -58,3 +59,25 @@ jobs:
         run: |
           gh release create "$GITHUB_REF_NAME" --generate-notes || true # another build may have got there first
           gh release upload "$GITHUB_REF_NAME" micbogle.deb micbogle-linux.tar.gz --clobber
+
+      - name: Update the apt repository
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APT_SIGNING_KEY: ${{ secrets.APT_SIGNING_KEY }}
+        run: |
+          if [ -z "$APT_SIGNING_KEY" ]; then
+            echo "::warning::No APT_SIGNING_KEY secret, so the apt repository was not updated"
+            exit 0
+          fi
+          echo "$APT_SIGNING_KEY" | gpg --batch --quiet --import
+          gh auth setup-git
+          git clone -q --depth 1 --branch gh-pages "https://github.com/$GITHUB_REPOSITORY.git" "$RUNNER_TEMP/site"
+          pc/linux/apt-repo.sh "$RUNNER_TEMP/site" micbogle.deb
+          cd "$RUNNER_TEMP/site"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add apt
+          git commit -qm "Add Micbogle ${GITHUB_REF_NAME#v} to the apt repository"
+          git push -q
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
