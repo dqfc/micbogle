@@ -37,7 +37,7 @@ func TestJitterFollowsClockDrift(t *testing.T) {
 		if silent > 0 {
 			t.Errorf("%v ppm: %d gaps", ppm, silent)
 		}
-		if n := len(j.buf); n > targetSamples*2 {
+		if n := len(j.buf); n > startSamples*2 {
 			t.Errorf("%v ppm: %d samples of delay built up", ppm, n)
 		}
 	}
@@ -71,9 +71,9 @@ func TestJitterKeepsPitch(t *testing.T) {
 
 func TestJitterSkipsAheadAfterStall(t *testing.T) {
 	j := &jitter{}
-	j.write(make([]int16, sampleRate))
-	if len(j.buf) != targetSamples {
-		t.Errorf("%d samples kept, want %d", len(j.buf), targetSamples)
+	j.write(make([]int16, sampleRate*2))
+	if len(j.buf) != startSamples {
+		t.Errorf("%d samples kept, want %d", len(j.buf), startSamples)
 	}
 }
 
@@ -202,5 +202,43 @@ func TestUnpackDriver(t *testing.T) {
 	}
 	if _, err := unpackDriver(pack("../evil.exe"), t.TempDir()); err == nil {
 		t.Error("escaped the folder")
+	}
+}
+
+// Plays a minute of sound over Wi-Fi that delivers nothing for `stall` at a
+// time, then everything at once, and counts the 10 ms pieces with gaps.
+func gapsWithStalls(stall time.Duration) (gaps, delay int) {
+	j := &jitter{}
+	in, out := make([]int16, chunkSamples), make([]int16, chunkSamples)
+	for i := range in {
+		in[i] = 1000
+	}
+	every, held := int(stall/(10*time.Millisecond)), 0
+	started := false
+	for tick := 0; tick < 6000; tick++ {
+		held++
+		// Alternate a second of good Wi-Fi with one stall.
+		if phase := tick % (100 + every); phase < 100 {
+			for ; held > 0; held-- {
+				j.write(in)
+			}
+		}
+		j.read(out)
+		gap := out[0] == 0 || out[len(out)-1] == 0
+		started = started || !gap
+		if started && gap {
+			gaps++
+		}
+	}
+	return gaps, len(j.buf) * 1000 / sampleRate
+}
+
+func TestJitterRidesOutStalls(t *testing.T) {
+	if gaps, delay := gapsWithStalls(180 * time.Millisecond); gaps > 0 {
+		t.Errorf("180 ms stalls: %d gaps, %d ms delay", gaps, delay)
+	}
+	// Worse than the starting delay: a short gap or two, then it has adapted.
+	if gaps, delay := gapsWithStalls(400 * time.Millisecond); gaps > 60 || delay > 800 {
+		t.Errorf("400 ms stalls: %d gaps, %d ms delay", gaps, delay)
 	}
 }

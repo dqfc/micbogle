@@ -26,7 +26,7 @@ var (
 const (
 	callbackEvent = 0x00050000
 	whdrDone      = 0x00000001
-	playerBuffers = 4 // of 10 ms each
+	playerBuffers = 10 // of 10 ms each
 )
 
 type waveOutCaps struct {

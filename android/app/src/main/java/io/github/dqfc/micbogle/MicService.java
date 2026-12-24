@@ -201,8 +201,8 @@ public class MicService extends Service {
 
         private void connect(Socket s) throws IOException, Fatal {
             s.setTcpNoDelay(true);
-            // Small, so a Wi-Fi stall can't pile up seconds of old sound.
-            s.setSendBufferSize(16 * 1024);
+            // Enough to ride out a Wi-Fi stall, but not to pile up seconds of old sound.
+            s.setSendBufferSize(64 * 1024);
             s.connect(new InetSocketAddress(address, Protocol.PORT), 4000);
             // The PC sends a byte every second. Silence means it is gone.
             s.setSoTimeout(4000);
@@ -235,7 +235,8 @@ public class MicService extends Service {
             try {
                 mic = new AudioRecord(MediaRecorder.AudioSource.MIC, Protocol.SAMPLE_RATE,
                         AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT,
-                        Math.max(minimum, Protocol.CHUNK_BYTES * 4));
+                        // Half a second, so nothing is lost while the Wi-Fi stalls.
+                        Math.max(minimum, Protocol.CHUNK_BYTES * 50));
             } catch (IllegalArgumentException | SecurityException e) {
                 throw new Fatal(R.string.error_mic);
             }

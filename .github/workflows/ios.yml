@@ -12,13 +12,21 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-latest
     timeout-minutes: 30
     defaults:
       run:
         working-directory: ios
     steps:
       - uses: actions/checkout@v7
+
+      # It takes minutes to start, so it does that during the build.
+      - name: Start a simulator
+        run: |
+          phone=$(xcrun simctl list devices available -j |
+            jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
+          echo "PHONE=$phone" >> "$GITHUB_ENV"
+          xcrun simctl boot "$phone"
 
       # Unsigned: an Apple developer account would be needed to sign it here.
       # Whatever installs it (Sideloadly, AltStore) signs it with your Apple ID.
@@ -33,11 +41,15 @@ jobs:
           zip -qr ../Micbogle.ipa Payload
 
       - name: Test in a simulator
+        timeout-minutes: 15
         run: |
-          phone=$(xcrun simctl list devices available -j |
-            jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
-          xcodebuild test -quiet -project Micbogle.xcodeproj -scheme Micbogle \
-            -destination "id=$phone" -derivedDataPath build -resultBundlePath test.xcresult
+          set -o pipefail
+          xcrun simctl bootstatus "$PHONE" -b
+          xcodebuild test -project Micbogle.xcodeproj -scheme Micbogle \
+            -destination "id=$PHONE" -derivedDataPath build -resultBundlePath test.xcresult \
+            -parallel-testing-enabled NO -test-timeouts-enabled YES \
+            -default-test-execution-time-allowance 120 -maximum-test-execution-time-allowance 120 |
+            grep --line-buffered -E '^ +t = |^Test |error:|\*\* '
 
       - uses: actions/upload-artifact@v7
         if: failure()

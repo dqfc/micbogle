@@ -131,8 +131,8 @@ final class Session {
 
     private func send(_ chunk: Data) {
         lastChunk = Date()
-        // Past 200 ms of unsent sound, skip some rather than fall behind.
-        guard streaming, let connection, unsent < 20 else { return }
+        // Past half a second of unsent sound, skip some rather than fall behind.
+        guard streaming, let connection, unsent < 50 else { return }
         unsent += 1
         connection.send(content: chunk, completion: .contentProcessed { [weak self] _ in
             guard let self, connection === self.connection else { return }

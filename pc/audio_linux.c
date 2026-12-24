@@ -110,7 +110,7 @@ mic_stream *mic_open(int rate, int chunk_samples) {
     pa_sample_spec format = {.format = PA_SAMPLE_S16LE, .rate = rate, .channels = 1};
     uint32_t chunk = chunk_samples * sizeof(int16_t);
     pa_buffer_attr buffer = {
-        .maxlength = (uint32_t)-1, .tlength = chunk * 4, .prebuf = chunk * 2,
+        .maxlength = (uint32_t)-1, .tlength = chunk * 10, .prebuf = chunk * 5,
         .minreq = chunk, .fragsize = (uint32_t)-1,
     };
     return pa_simple_new(NULL, "Micbogle", PA_STREAM_PLAYBACK, SINK, "Phone",
