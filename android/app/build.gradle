@@ -1,0 +1,43 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Optional: with a keystore every build has the same signature, so a new APK
+// installs over the old one. Without it the throwaway debug key is used.
+def keystore = System.getenv('MICBOGLE_KEYSTORE')
+
+android {
+    namespace = 'io.github.dqfc.micbogle'
+    compileSdk = 36
+
+    defaultConfig {
+        applicationId = 'io.github.dqfc.micbogle'
+        minSdk = 26
+        targetSdk = 36
+        versionCode = (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
+        versionName = '1.0'
+    }
+
+    signingConfigs {
+        if (keystore) {
+            release {
+                storeFile = file(keystore)
+                storePassword = System.getenv('MICBOGLE_KEYSTORE_PASSWORD')
+                keyAlias = 'micbogle'
+                keyPassword = System.getenv('MICBOGLE_KEYSTORE_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled = false
+            signingConfig = keystore ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+}

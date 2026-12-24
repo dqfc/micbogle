@@ -1,0 +1,209 @@
+package main
+
+import (
+	"archive/zip"
+	"bytes"
+	"errors"
+	"math"
+	"net"
+	"os"
+	"path/filepath"
+	"sync"
+	"testing"
+	"time"
+)
+
+// Simulates ten minutes with the phone's clock running fast or slow, and
+// audio arriving in 40 ms bursts.
+func TestJitterFollowsClockDrift(t *testing.T) {
+	for _, ppm := range []float64{-300, 0, 300} {
+		j := &jitter{}
+		in, out := make([]int16, chunkSamples*4), make([]int16, chunkSamples)
+		sent, silent := 0.0, 0
+		for tick := 0; tick < 60000; tick++ {
+			due := float64(tick) / 4 * (1 + ppm/1e6)
+			for sent <= due {
+				for i := range in {
+					in[i] = 1000
+				}
+				j.write(in)
+				sent++
+			}
+			j.read(out)
+			if tick > 100 && (out[0] == 0 || out[len(out)-1] == 0) {
+				silent++
+			}
+		}
+		if silent > 0 {
+			t.Errorf("%v ppm: %d gaps", ppm, silent)
+		}
+		if n := len(j.buf); n > targetSamples*2 {
+			t.Errorf("%v ppm: %d samples of delay built up", ppm, n)
+		}
+	}
+}
+
+func TestJitterKeepsPitch(t *testing.T) {
+	j := &jitter{}
+	in, out := make([]int16, chunkSamples), make([]int16, chunkSamples)
+	n, crossings, last := 0, 0, int16(0)
+	for tick := 0; tick < 1100; tick++ {
+		for i := range in {
+			in[i] = int16(10000 * math.Sin(2*math.Pi*440*float64(n)/sampleRate))
+			n++
+		}
+		j.write(in)
+		j.read(out)
+		if tick < 100 {
+			continue
+		}
+		for _, v := range out {
+			if last < 0 && v >= 0 {
+				crossings++
+			}
+			last = v
+		}
+	}
+	if math.Abs(float64(crossings)-4400) > 5 {
+		t.Errorf("440 Hz came out as %.1f Hz", float64(crossings)/10)
+	}
+}
+
+func TestJitterSkipsAheadAfterStall(t *testing.T) {
+	j := &jitter{}
+	j.write(make([]int16, sampleRate))
+	if len(j.buf) != targetSamples {
+		t.Errorf("%d samples kept, want %d", len(j.buf), targetSamples)
+	}
+}
+
+type fakeOutput struct {
+	mu     sync.Mutex
+	got    int
+	closed bool
+}
+
+func (f *fakeOutput) write(s []int16) { f.mu.Lock(); f.got += len(s); f.mu.Unlock() }
+func (f *fakeOutput) close()          { f.mu.Lock(); f.closed = true; f.mu.Unlock() }
+
+func startServer(t *testing.T, open func(func()) (output, error)) (*server, string) {
+	l, err := net.Listen("tcp4", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { l.Close() })
+	s := &server{openOutput: open, onChange: func() {}}
+	go s.serve(l)
+	return s, l.Addr().String()
+}
+
+func dial(t *testing.T, from, addr, name string) (net.Conn, byte) {
+	d := net.Dialer{LocalAddr: &net.TCPAddr{IP: net.ParseIP(from)}, Timeout: time.Second}
+	c, err := d.Dial("tcp4", addr)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { c.Close() })
+	c.Write(append([]byte(magic), byte(len(name))))
+	c.Write([]byte(name))
+	c.SetReadDeadline(time.Now().Add(2 * time.Second))
+	reply := make([]byte, 1)
+	if _, err := c.Read(reply); err != nil {
+		t.Fatal(err)
+	}
+	return c, reply[0]
+}
+
+func eventually(t *testing.T, what string, ok func() bool) {
+	t.Helper()
+	for i := 0; i < 200; i++ {
+		if ok() {
+			return
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	t.Error("never happened: " + what)
+}
+
+func TestServer(t *testing.T) {
+	out := &fakeOutput{}
+	s, addr := startServer(t, func(func()) (output, error) { return out, nil })
+
+	c, reply := dial(t, "127.0.0.1", addr, "Pixel\n 7")
+	if reply != replyOK {
+		t.Fatalf("reply %q", reply)
+	}
+	eventually(t, "phone name shown", func() bool { return s.phone() == "Pixel 7" })
+	c.Write(make([]byte, chunkSamples*2*5))
+	eventually(t, "audio received", func() bool { out.mu.Lock(); defer out.mu.Unlock(); return out.got == chunkSamples*5 })
+
+	if _, reply := dial(t, "127.0.0.2", addr, "other"); reply != replyBusy {
+		t.Errorf("second phone got %q, want busy", reply)
+	}
+	again, reply := dial(t, "127.0.0.1", addr, "Pixel 7 again")
+	if reply != replyOK {
+		t.Errorf("reconnecting phone got %q", reply)
+	}
+	again.Close()
+	eventually(t, "phone gone", func() bool { return s.phone() == "" })
+	if !out.closed {
+		t.Error("output left open")
+	}
+}
+
+func TestServerWithoutDevice(t *testing.T) {
+	s, addr := startServer(t, func(func()) (output, error) { return nil, errors.New("none") })
+	if _, reply := dial(t, "127.0.0.1", addr, "x"); reply != replyNoDevice {
+		t.Errorf("reply %q", reply)
+	}
+	eventually(t, "released", func() bool { return s.phone() == "" })
+}
+
+func TestDiscovery(t *testing.T) {
+	pc, err := net.ListenPacket("udp4", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer pc.Close()
+	go answerDiscovery(pc, "MY-PC")
+	c, _ := net.Dial("udp4", pc.LocalAddr().String())
+	defer c.Close()
+	c.Write([]byte("junk"))
+	c.Write([]byte(discover))
+	c.SetReadDeadline(time.Now().Add(time.Second))
+	buf := make([]byte, 64)
+	n, err := c.Read(buf)
+	if err != nil || string(buf[:n]) != "MICB!MY-PC" {
+		t.Errorf("%q %v", buf[:n], err)
+	}
+}
+
+func TestUnpackDriver(t *testing.T) {
+	pack := func(names ...string) []byte {
+		var b bytes.Buffer
+		w := zip.NewWriter(&b)
+		for _, n := range names {
+			f, _ := w.Create(n)
+			f.Write([]byte(n))
+		}
+		w.Close()
+		return b.Bytes()
+	}
+	good := pack("readme.txt", "VBCABLE_Setup.exe", "VBCABLE_Setup_x64.exe", "VBCABLE_Setup_arm64.exe", "sub/x.sys")
+	for arm64, want := range map[bool]string{false: "VBCABLE_Setup_x64.exe", true: "VBCABLE_Setup_arm64.exe"} {
+		dir := t.TempDir()
+		setup, err := unpackDriver(good, dir, arm64)
+		if err != nil || setup != filepath.Join(dir, want) {
+			t.Errorf("arm64=%v: %q %v", arm64, setup, err)
+		}
+		if _, err := os.Stat(filepath.Join(dir, "sub", "x.sys")); err != nil {
+			t.Error(err)
+		}
+	}
+	if _, err := unpackDriver(pack("VBCABLE_Setup_x64.exe"), t.TempDir(), true); err == nil {
+		t.Error("x64 setup offered to an ARM PC")
+	}
+	if _, err := unpackDriver(pack("../evil.exe"), t.TempDir(), false); err == nil {
+		t.Error("escaped the folder")
+	}
+}

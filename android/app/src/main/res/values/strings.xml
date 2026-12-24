@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Micbogle</string>
+    <string name="connect">Connect</string>
+    <string name="disconnect">Disconnect</string>
+    <string name="address_hint">PC address</string>
+    <string name="searching">Looking for your PC…</string>
+    <string name="found">Found %1$s</string>
+    <string name="connecting">Connecting…</string>
+    <string name="connected">Your phone is the microphone</string>
+    <string name="running">Micbogle is running</string>
+    <string name="reconnecting">Connection lost. Reconnecting…</string>
+    <string name="error_unreachable">Can\'t reach the PC. Is Micbogle open on it, and on the same Wi-Fi?</string>
+    <string name="error_busy">Another phone is already connected to that PC.</string>
+    <string name="error_no_device">The PC has no microphone device yet. Install it from Micbogle on the PC.</string>
+    <string name="error_mic">Can\'t open the phone\'s microphone. Is another app using it?</string>
+    <string name="error_permission">Micbogle needs microphone access. Allow it in the app\'s settings.</string>
+</resources>

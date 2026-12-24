@@ -1,0 +1,65 @@
+name: Windows
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write # to attach the exe to a release
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+        working-directory: windows
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: stable
+          cache: false # no dependencies
+
+      # VB-Audio allows shipping VB-CABLE untouched inside a free app.
+      - name: Get VB-CABLE
+        run: |
+          curl -fsSL --retry 3 -o driver/VBCABLE_Driver_Pack46.zip \
+            https://download.vb-audio.com/Download_CABLE/VBCABLE_Driver_Pack46.zip
+          sha256sum driver/VBCABLE_Driver_Pack46.zip
+
+      - name: Check VB-CABLE is genuinely signed
+        shell: pwsh
+        run: |
+          Expand-Archive driver/VBCABLE_Driver_Pack46.zip "$env:RUNNER_TEMP/vbcable"
+          $setups = Get-ChildItem "$env:RUNNER_TEMP/vbcable" -Recurse -Filter *setup*.exe
+          if (-not ($setups | Where-Object Name -Match 'x64')) { throw 'No x64 setup in the package' }
+          foreach ($f in $setups) {
+            $s = Get-AuthenticodeSignature $f.FullName
+            "$($f.Name): $($s.Status), $($s.SignerCertificate.Subject)"
+            if ($s.Status -ne 'Valid') { throw "$($f.Name) is not validly signed" }
+          }
+
+      - name: Test
+        run: go vet . && go test .
+
+      - name: Build
+        run: go build -trimpath -ldflags "-s -w -H windowsgui" -o ../Micbogle.exe .
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Micbogle-Windows
+          path: Micbogle.exe
+          if-no-files-found: error
+
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/v')
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --generate-notes || true # Android may have got there first
+          gh release upload "$GITHUB_REF_NAME" Micbogle.exe --clobber
