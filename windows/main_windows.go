@@ -28,7 +28,6 @@ var (
 	comctl32 = syscall.NewLazyDLL("comctl32.dll")
 
 	pGetModuleHandle   = kernel32.NewProc("GetModuleHandleW")
-	pIsWow64Process2   = kernel32.NewProc("IsWow64Process2")
 	pRegisterClassEx   = user32.NewProc("RegisterClassExW")
 	pCreateWindowEx    = user32.NewProc("CreateWindowExW")
 	pDefWindowProc     = user32.NewProc("DefWindowProcW")
@@ -310,7 +309,7 @@ func (a *app) installDevice() {
 	dir, err := os.MkdirTemp("", "micbogle-vbcable-")
 	if err == nil {
 		var setup string
-		if setup, err = unpackDriver(pack, dir, isARM64()); err == nil {
+		if setup, err = unpackDriver(pack, dir); err == nil {
 			if open(setup, "runas") {
 				a.installing = true
 				a.refresh()
@@ -320,15 +319,6 @@ func (a *app) installDevice() {
 	}
 	pMessageBox.Call(a.window, text("The VB-CABLE setup could not be started:\n"+err.Error()+
 		"\n\nYou can also install it from "+cableSite), text("Micbogle"), 0x30)
-}
-
-func isARM64() bool {
-	if pIsWow64Process2.Find() != nil {
-		return false
-	}
-	var process, native uint16
-	pIsWow64Process2.Call(^uintptr(0), uintptr(unsafe.Pointer(&process)), uintptr(unsafe.Pointer(&native)))
-	return native == 0xAA64
 }
 
 func open(target, verb string) bool {

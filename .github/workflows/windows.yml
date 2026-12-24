@@ -29,25 +29,26 @@ jobs:
         run: |
           curl -fsSL --retry 3 -o driver/VBCABLE_Driver_Pack46.zip \
             https://download.vb-audio.com/Download_CABLE/VBCABLE_Driver_Pack46.zip
-          sha256sum driver/VBCABLE_Driver_Pack46.zip
-
-      - name: Check VB-CABLE is genuinely signed
-        shell: pwsh
-        run: |
-          Expand-Archive driver/VBCABLE_Driver_Pack46.zip "$env:RUNNER_TEMP/vbcable"
-          $setups = Get-ChildItem "$env:RUNNER_TEMP/vbcable" -Recurse -Filter *setup*.exe
-          if (-not ($setups | Where-Object Name -Match 'x64')) { throw 'No x64 setup in the package' }
-          foreach ($f in $setups) {
-            $s = Get-AuthenticodeSignature $f.FullName
-            "$($f.Name): $($s.Status), $($s.SignerCertificate.Subject)"
-            if ($s.Status -ne 'Valid') { throw "$($f.Name) is not validly signed" }
-          }
+          echo "bc44e8974191a5a2427d6c979e2dab08dbb09925f3f435dfa2f0ba3e45b6eb90 *driver/VBCABLE_Driver_Pack46.zip" | sha256sum -c
 
       - name: Test
         run: go vet . && go test .
 
       - name: Build
         run: go build -trimpath -ldflags "-s -w -H windowsgui" -o ../Micbogle.exe .
+
+      - name: Check it starts
+        shell: pwsh
+        working-directory: .
+        run: |
+          $p = Start-Process ./Micbogle.exe -PassThru
+          Start-Sleep 5
+          $p.Refresh()
+          if ($p.HasExited) { throw "Exited with code $($p.ExitCode)" }
+          Get-NetTCPConnection -LocalPort 48123 -State Listen -OwningProcess $p.Id
+          "Window: '$($p.MainWindowTitle)', size: $((Get-Item Micbogle.exe).Length)"
+          if ($p.MainWindowTitle -ne 'Micbogle') { throw 'No window' }
+          Stop-Process $p
 
       - uses: actions/upload-artifact@v7
         with:

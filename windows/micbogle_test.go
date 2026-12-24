@@ -189,21 +189,18 @@ func TestUnpackDriver(t *testing.T) {
 		w.Close()
 		return b.Bytes()
 	}
-	good := pack("readme.txt", "VBCABLE_Setup.exe", "VBCABLE_Setup_x64.exe", "VBCABLE_Setup_arm64.exe", "sub/x.sys")
-	for arm64, want := range map[bool]string{false: "VBCABLE_Setup_x64.exe", true: "VBCABLE_Setup_arm64.exe"} {
-		dir := t.TempDir()
-		setup, err := unpackDriver(good, dir, arm64)
-		if err != nil || setup != filepath.Join(dir, want) {
-			t.Errorf("arm64=%v: %q %v", arm64, setup, err)
-		}
-		if _, err := os.Stat(filepath.Join(dir, "sub", "x.sys")); err != nil {
-			t.Error(err)
-		}
+	dir := t.TempDir()
+	setup, err := unpackDriver(pack("readme.txt", "VBCABLE_Setup.exe", "VBCABLE_Setup_x64.exe", "sub/x.sys"), dir)
+	if err != nil || setup != filepath.Join(dir, "VBCABLE_Setup_x64.exe") {
+		t.Errorf("%q %v", setup, err)
 	}
-	if _, err := unpackDriver(pack("VBCABLE_Setup_x64.exe"), t.TempDir(), true); err == nil {
-		t.Error("x64 setup offered to an ARM PC")
+	if _, err := os.Stat(filepath.Join(dir, "sub", "x.sys")); err != nil {
+		t.Error(err)
 	}
-	if _, err := unpackDriver(pack("../evil.exe"), t.TempDir(), false); err == nil {
+	if _, err := unpackDriver(pack("readme.txt"), t.TempDir()); err == nil {
+		t.Error("found a setup program that isn't there")
+	}
+	if _, err := unpackDriver(pack("../evil.exe"), t.TempDir()); err == nil {
 		t.Error("escaped the folder")
 	}
 }

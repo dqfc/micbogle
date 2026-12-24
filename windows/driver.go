@@ -11,8 +11,8 @@ import (
 )
 
 // unpackDriver extracts VB-Audio's untouched package into dir and returns the
-// path of the setup program for this kind of PC.
-func unpackDriver(pack []byte, dir string, arm64 bool) (setup string, err error) {
+// path of its 64-bit setup program, which covers ARM PCs too.
+func unpackDriver(pack []byte, dir string) (setup string, err error) {
 	r, err := zip.NewReader(bytes.NewReader(pack), int64(len(pack)))
 	if err != nil {
 		return "", err
@@ -29,23 +29,14 @@ func unpackDriver(pack []byte, dir string, arm64 bool) (setup string, err error)
 		if err := unpackFile(f, path); err != nil {
 			return "", err
 		}
-		if isSetup(filepath.Base(name), arm64) {
+		if strings.EqualFold(filepath.Base(name), "VBCABLE_Setup_x64.exe") {
 			setup = path
 		}
 	}
 	if setup == "" {
-		return "", errors.New("no setup program for this PC in the driver package")
+		return "", errors.New("no setup program in the driver package")
 	}
 	return setup, nil
-}
-
-func isSetup(name string, arm64 bool) bool {
-	name = strings.ToLower(name)
-	arch := "x64"
-	if arm64 {
-		arch = "arm64"
-	}
-	return strings.Contains(name, "setup") && strings.HasSuffix(name, arch+".exe")
 }
 
 func unpackFile(f *zip.File, path string) error {
