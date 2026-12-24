@@ -12,7 +12,8 @@ import (
 	"unicode"
 )
 
-// What the phone and the PC agree on. Keep in step with Protocol.java.
+// What the phone and the PC agree on. Keep in step with
+// Protocol.java and Wire.swift.
 const (
 	port          = 48123 // TCP for the audio, UDP for finding this PC
 	discover      = "MICB?"
@@ -205,4 +206,15 @@ func answerDiscovery(conn net.PacketConn, pcName string) {
 			conn.WriteTo([]byte(discoverReply+pcName), from)
 		}
 	}
+}
+
+// localAddress is this PC's address on the network it reaches the internet
+// through. Nothing is sent: connecting a UDP socket only picks a route.
+func localAddress() string {
+	conn, err := net.Dial("udp4", "192.0.2.1:9")
+	if err != nil {
+		return "not connected to a network"
+	}
+	defer conn.Close()
+	return conn.LocalAddr().(*net.UDPAddr).IP.String()
 }

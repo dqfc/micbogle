@@ -6,4 +6,12 @@ local.properties
 *.jks
 *.exe
 *.apk
-/windows/driver/*.zip
+/pc/driver/*.zip
+/pc/micbogle
+/dist/
+Payload/
+*.ipa
+*.deb
+*.tar.gz
+*.xcresult
+xcuserdata/

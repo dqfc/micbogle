@@ -1,6 +1,6 @@
 package io.github.dqfc.micbogle;
 
-/** What the phone and the PC agree on. Keep in step with windows/server.go. */
+/** What the phone and the PC agree on. Keep in step with pc/server.go. */
 final class Protocol {
     /** TCP for the audio, UDP for finding the PC. */
     static final int PORT = 48123;

@@ -287,17 +287,6 @@ func (a *app) refresh() {
 	pShowWindow.Call(a.button, show)
 }
 
-// localAddress is this PC's address on the network it reaches the internet
-// through. Nothing is sent: connecting a UDP socket only picks a route.
-func localAddress() string {
-	conn, err := net.Dial("udp4", "192.0.2.1:9")
-	if err != nil {
-		return "not connected to a network"
-	}
-	defer conn.Close()
-	return conn.LocalAddr().(*net.UDPAddr).IP.String()
-}
-
 // installDevice starts VB-Audio's own setup program, which asks for
 // administrator rights and shows its own window.
 func (a *app) installDevice() {

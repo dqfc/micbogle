@@ -1,28 +1,47 @@
 # Micbogle
 
-Use your Android phone as a microphone on Windows.
+Use your phone as a microphone on your computer. Any phone app below works with any computer app.
 
-## Setup
+Get everything from the [latest release](https://github.com/dqfc/micbogle/releases/latest).
 
-1. **PC:** open `Micbogle.exe`. The first time, click **Install microphone device**, finish the
-   VB-CABLE setup, and restart Windows. If Windows Firewall asks, allow Micbogle.
-2. **Phone:** install `Micbogle.apk`, with the phone on the same Wi-Fi as the PC.
-3. Open both and tap **Connect**. The phone finds the PC by itself; if it doesn't, type in the
-   address shown on the PC.
-4. In Discord, OBS, a game or Windows' own settings, choose **CABLE Output** as the microphone.
+## Computer
 
-Needs Android 8 or newer, and 64-bit Windows 10 or 11.
+**Windows** (64-bit, 10 or 11): open `Micbogle.exe`. The first time, click **Install microphone
+device**, finish the VB-CABLE setup, and restart Windows. If Windows Firewall asks, allow Micbogle.
+In your apps, choose **CABLE Output** as the microphone.
 
-The sound goes straight from phone to PC, unencrypted, and any phone on your network can connect
-while Micbogle is open on the PC. Use it on networks you trust.
+**Linux** (64-bit Intel/AMD, with PipeWire or PulseAudio): install `micbogle.deb`, or unpack
+`micbogle-linux.tar.gz` and run `micbogle`. Nothing else to install. In your apps, choose
+**Micbogle** as the microphone; it exists while Micbogle is open. If you use a firewall, allow
+port 48123 for TCP and UDP.
 
-## Downloads
+## Phone
 
-Every push builds both apps: see the **Actions** tab, under a run's *Artifacts*. Pushing a tag
-such as `v1.0` also puts them on the **Releases** page.
+**Android** (8 or newer): install `Micbogle.apk`.
 
-Neither app is signed with a paid certificate, so Windows SmartScreen and Android will warn
-about an unknown developer.
+**iPhone** (iOS 15 or newer): `Micbogle.ipa` is unsigned, because Apple charges for signing. Install
+it with a tool such as [Sideloadly](https://sideloadly.io) or [AltStore](https://altstore.io), which
+signs it with your own Apple ID. With a free Apple ID it stops working after 7 days until you install
+it again. Allow the microphone and Local Network when asked.
+
+## Use
+
+With both on the same Wi-Fi, open Micbogle on the computer and the phone, and tap **Connect**. The
+phone finds the computer by itself; if it doesn't, type in the address shown on the computer. It
+keeps working with the phone's screen off.
+
+The sound goes straight from phone to computer, unencrypted, and any phone on your network can
+connect while Micbogle is open on the computer. Use it on networks you trust.
+
+Windows and Android will warn about an unknown developer, because the apps have no paid certificate.
+
+## Building
+
+GitHub builds every push: see the **Actions** tab, under a run's *Artifacts*. Pushing a tag such as
+`v1.1.0` publishes a release with that version.
+
+- `android/` and `ios/` are the phone apps.
+- `pc/` is the Windows and Linux app, in Go. Linux needs `libpulse-dev` to build.
 
 ### Updating the APK without uninstalling (optional)
 
@@ -38,5 +57,5 @@ Then add two repository secrets: `ANDROID_KEYSTORE_BASE64` (the output of
 
 ## Credits
 
-The virtual microphone is [VB-CABLE](https://www.vb-cable.com) by VB-Audio. VB-CABLE is
+The virtual microphone on Windows is [VB-CABLE](https://www.vb-cable.com) by VB-Audio. VB-CABLE is
 donationware: if you find it useful, please support them.

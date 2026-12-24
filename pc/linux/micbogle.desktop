@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Micbogle
+Comment=Use your phone as a microphone
+Exec=micbogle
+Icon=micbogle
+Categories=AudioVideo;Audio;
+Keywords=microphone;mic;phone;
+StartupWMClass=micbogle

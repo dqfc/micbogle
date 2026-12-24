@@ -39,6 +39,7 @@ jobs:
         env:
           MICBOGLE_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
+          case "$GITHUB_REF" in refs/tags/v*) export VERSION=${GITHUB_REF_NAME#v};; esac
           gradle --no-daemon lintRelease assembleRelease
           cp app/build/outputs/apk/release/app-release.apk ../Micbogle.apk
 
@@ -54,5 +55,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" --generate-notes || true # Windows may have got there first
+          gh release create "$GITHUB_REF_NAME" --generate-notes || true # another build may have got there first
           gh release upload "$GITHUB_REF_NAME" Micbogle.apk --clobber

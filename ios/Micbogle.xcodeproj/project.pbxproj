@@ -1,0 +1,284 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+		A1C0B06E0000000000000001 = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A1C0B06E0000000000000002;
+			proxyType = 1;
+			remoteGlobalIDString = A1C0B06E0000000000000003;
+			remoteInfo = Micbogle;
+		};
+		A1C0B06E0000000000000004 /* Micbogle.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Micbogle.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A1C0B06E0000000000000005 /* MicbogleUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MicbogleUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A1C0B06E0000000000000006 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A1C0B06E0000000000000007 /* Micbogle */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Micbogle;
+			sourceTree = "<group>";
+		};
+		A1C0B06E0000000000000008 /* MicbogleUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = MicbogleUITests;
+			sourceTree = "<group>";
+		};
+		A1C0B06E0000000000000009 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A1C0B06E000000000000000A /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A1C0B06E000000000000000B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A1C0B06E000000000000000C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A1C0B06E000000000000000D /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A1C0B06E000000000000000E /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A1C0B06E000000000000000F = {
+			isa = PBXGroup;
+			children = (
+				A1C0B06E0000000000000007 /* Micbogle */,
+				A1C0B06E0000000000000008 /* MicbogleUITests */,
+				A1C0B06E0000000000000006 /* Info.plist */,
+				A1C0B06E0000000000000010 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A1C0B06E0000000000000010 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A1C0B06E0000000000000004,
+				A1C0B06E0000000000000005,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		A1C0B06E0000000000000003 /* Micbogle */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A1C0B06E0000000000000011;
+			buildPhases = (
+				A1C0B06E0000000000000009,
+				A1C0B06E000000000000000A,
+				A1C0B06E000000000000000B,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				A1C0B06E0000000000000007,
+			);
+			name = Micbogle;
+			productName = Micbogle;
+			productReference = A1C0B06E0000000000000004 /* Micbogle.app */;
+			productType = "com.apple.product-type.application";
+		};
+		A1C0B06E0000000000000013 /* MicbogleUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A1C0B06E0000000000000014;
+			buildPhases = (
+				A1C0B06E000000000000000C,
+				A1C0B06E000000000000000D,
+				A1C0B06E000000000000000E,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A1C0B06E0000000000000012,
+			);
+			fileSystemSynchronizedGroups = (
+				A1C0B06E0000000000000008,
+			);
+			name = MicbogleUITests;
+			productName = MicbogleUITests;
+			productReference = A1C0B06E0000000000000005 /* MicbogleUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		A1C0B06E0000000000000012 = {
+			isa = PBXTargetDependency;
+			target = A1C0B06E0000000000000003;
+			targetProxy = A1C0B06E0000000000000001;
+		};
+		A1C0B06E0000000000000002 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					A1C0B06E0000000000000013 = {
+						TestTargetID = A1C0B06E0000000000000003;
+					};
+				};
+			};
+			buildConfigurationList = A1C0B06E0000000000000015;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = A1C0B06E000000000000000F;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = A1C0B06E0000000000000010 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A1C0B06E0000000000000003 /* Micbogle */,
+				A1C0B06E0000000000000013 /* MicbogleUITests */,
+			);
+		};
+		A1C0B06E0000000000000016 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				MARKETING_VERSION = 0.0.0;
+				CURRENT_PROJECT_VERSION = 1;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				GCC_OPTIMIZATION_LEVEL = 0;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+			};
+			name = Debug;
+		};
+		A1C0B06E0000000000000017 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				MARKETING_VERSION = 0.0.0;
+				CURRENT_PROJECT_VERSION = 1;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		A1C0B06E0000000000000018 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				INFOPLIST_FILE = Info.plist;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.dqfc.micbogle;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+			};
+			name = Debug;
+		};
+		A1C0B06E0000000000000019 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				INFOPLIST_FILE = Info.plist;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.dqfc.micbogle;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+			};
+			name = Release;
+		};
+		A1C0B06E000000000000001A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.dqfc.micbogle.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_TARGET_NAME = Micbogle;
+			};
+			name = Debug;
+		};
+		A1C0B06E000000000000001B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.dqfc.micbogle.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_TARGET_NAME = Micbogle;
+			};
+			name = Release;
+		};
+		A1C0B06E0000000000000015 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A1C0B06E0000000000000016 /* Debug */,
+				A1C0B06E0000000000000017 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A1C0B06E0000000000000011 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A1C0B06E0000000000000018 /* Debug */,
+				A1C0B06E0000000000000019 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A1C0B06E0000000000000014 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A1C0B06E000000000000001A /* Debug */,
+				A1C0B06E000000000000001B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+	};
+	rootObject = A1C0B06E0000000000000002 /* Project object */;
+}

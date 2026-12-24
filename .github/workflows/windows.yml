@@ -16,7 +16,7 @@ jobs:
     defaults:
       run:
         shell: bash
-        working-directory: windows
+        working-directory: pc
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
@@ -62,5 +62,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" --generate-notes || true # Android may have got there first
+          gh release create "$GITHUB_REF_NAME" --generate-notes || true # another build may have got there first
           gh release upload "$GITHUB_REF_NAME" Micbogle.exe --clobber
