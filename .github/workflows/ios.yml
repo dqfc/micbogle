@@ -27,6 +27,7 @@ jobs:
 
       # It takes minutes to start, so it does that during the build.
       - name: Start a simulator
+        if: ${{ !startsWith(github.ref, 'refs/tags/v') }} # main has been tested already
         run: |
           phone=$(xcrun simctl list devices available -j |
             jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
@@ -46,6 +47,7 @@ jobs:
           zip -qr ../Micbogle.ipa Payload
 
       - name: Test in a simulator
+        if: ${{ !startsWith(github.ref, 'refs/tags/v') }} # main has been tested already
         timeout-minutes: 45
         env:
           REPEAT: ${{ inputs.repeat || 1 }}
