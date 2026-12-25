@@ -1,0 +1,39 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA512
+
+Acquire-By-Hash: yes
+Architectures: amd64
+Codename: stable
+Components: main
+Date: Fri, 25 Dec 2026 00:13:30 +0000
+Label: Micbogle
+Origin: Micbogle
+Suite: stable
+MD5Sum:
+ ceb8f045a0ba86762d6292faa5e07576              743 main/binary-amd64/Packages
+ 1829303497c38fa134be69323946d2df              513 main/binary-amd64/Packages.gz
+SHA1:
+ ff1b0447034551d331dd9eeb4397d6e2d634e86f              743 main/binary-amd64/Packages
+ cbab1bd1a7fa2e0efa28db933b75a51796845b64              513 main/binary-amd64/Packages.gz
+SHA256:
+ 46c8db832a56e467b8ecb6456533f903154b10068f18b688110f3088436f4f5f              743 main/binary-amd64/Packages
+ 19864504fff799be14a0b9153e6d8ec5daddaff98282102a2690a5d9c2291eb3              513 main/binary-amd64/Packages.gz
+SHA512:
+ e858029585e5e71686ddb742ac47d9b6b371ee2f592c1f2f1c3bf85181937fc595ee9b11f2e43272b99f54cd2ef0c57ea4f5918c322965a6726d1106a2d6cab6              743 main/binary-amd64/Packages
+ a166c8dfe8f8db3e19db5eeb4ec0551f37fe2e750dcf7d94b3abf7ab975a66983afb05832bf2e089f63778838ed6242ffe999fb2daf80c7e2a8f28121a802e37              513 main/binary-amd64/Packages.gz
+-----BEGIN PGP SIGNATURE-----
+
+iQIzBAEBCgAdFiEEymOqiOQa1SLUvc0PGUc7BO48xe4FAmsttSoACgkQGUc7BO48
+xe4xTBAAmbCzcVEtHwGf7hShP/upu/4eoJJcV1Wye+P6FktZVciZmCbCVjaYl3M0
+r6cyL5jf1T9/DvO9xHj59jp63qTljBtDvyaRBKkHvYChb1wCLJC3qXI0MkLg+Efl
+MBZF9zFeK3ZjQg2FJQ4IObOB2By6snzUzoUGV3ZFrkEtdgtwGjMP6RFXOmADaLAu
+4FehcNBmf3uPdENtDKBmI56KIQnJldSnBgByj5DGWiD1jw6Jbnxsm4UF3W+4r6CA
+tF1+jZhD+n1mCkuugTkTS7PO69eXcbmlEBO2pICRRJJKqweNatkdlydgjZWOlGSf
+EadOjVi3gtOxE3RztmEIsdd4MurDqepuD9A6nyW+pYBOZV4nr+JD6UQwx/0RNa3k
+H8jm1T+UJZrH4M9wUpfPjXYMAuKL4u+n7hgqdXoph7n34s8W3XHcsjM6xC9q0u0B
+OnUrgqxEt/MRz9i3O6qRppHRY49T3WD7F5TKARn+8xNzPa1tDRpnAk1wUl8Lkt13
+2QQBVhLK3ik20YSYh3Bt8MkdETgjUZd6Z3OCP2dWYRlShR9KqOrdStqWD3MUxHgM
+fZjwsfghfguNgFnh7+NTDiSnBx7IHDI+CE53X6T9rqBGaOvgxF9YAFTY0D3MMuD3
+yp6OESzFbbkKC1T9gxcqSplxwtlew2h1ZT4pTf8qioV/0+XtLOM=
+=HBBb
+-----END PGP SIGNATURE-----
