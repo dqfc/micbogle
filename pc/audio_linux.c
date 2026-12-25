@@ -64,13 +64,15 @@ int mic_create(void) {
         pa_threaded_mainloop_wait(loop);
     if (state == PA_CONTEXT_READY) {
         finish(pa_context_get_module_info_list(context, on_module, NULL));
+        // Volume controls such as KDE's leave out "virtual" devices. That should
+        // be the internal output, not the microphone, which is the default.
         sink_module = load("module-null-sink",
             "sink_name=" SINK " rate=48000 channels=1 channel_map=mono "
-            "sink_properties=device.description=Micbogle-internal");
+            "sink_properties=\"device.description=Micbogle-internal node.virtual=true\"");
         if (sink_module != PA_INVALID_INDEX)
             source_module = load("module-remap-source",
                 "master=" SINK ".monitor source_name=micbogle "
-                "source_properties=device.description=Micbogle");
+                "source_properties=\"device.description=Micbogle node.virtual=false\"");
     }
     int ok = source_module != PA_INVALID_INDEX;
     pa_threaded_mainloop_unlock(loop);
