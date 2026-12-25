@@ -3,7 +3,7 @@
 Use your phone as a microphone on your computer. Any phone app below works with any computer app.
 
 Get everything from the [latest release](https://github.com/dqfc/micbogle/releases/latest), or see
-the [website](https://dqfc.github.io/micbogle/), which also has an apt repository for Linux.
+the [website](https://dqfc.github.io/micbogle/), which also explains how to install it with apt.
 
 ## Computer
 
@@ -44,8 +44,8 @@ GitHub builds every push: see the **Actions** tab, under a run's *Artifacts*. Pu
 - `android/` and `ios/` are the phone apps.
 - `pc/` is the Windows and Linux app, in Go. Linux needs `libpulse-dev` to build.
 
-The website and the apt repository are on the `gh-pages` branch. Each release adds its `.deb` to the
-repository, signed with the `APT_SIGNING_KEY` secret.
+The website is on the `gh-pages` branch. The apt repository is [dqfc/apt](https://github.com/dqfc/apt),
+which picks up the `.deb` from each new release within about an hour.
 
 ### Updating the APK without uninstalling (optional)
 
