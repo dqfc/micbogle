@@ -20,18 +20,22 @@ For Ubuntu 22.04, Debian 12, Linux Mint 21 and newer, on 64-bit Intel or AMD. Up
 with the rest of your system's.
 
 ```bash
-sudo wget -O /etc/apt/keyrings/micbogle.gpg https://dqfc.github.io/micbogle/apt/micbogle.gpg
-echo "deb [signed-by=/etc/apt/keyrings/micbogle.gpg arch=amd64] https://dqfc.github.io/micbogle/apt stable main" | sudo tee /etc/apt/sources.list.d/micbogle.list
+sudo wget -O /etc/apt/keyrings/dqfc.gpg https://dqfc.github.io/apt/dqfc.gpg
+echo "deb [signed-by=/etc/apt/keyrings/dqfc.gpg arch=amd64] https://dqfc.github.io/apt stable main" | sudo tee /etc/apt/sources.list.d/dqfc.list
 sudo apt update
 sudo apt install micbogle
 ```
 
-To remove it again:
+This adds the [dqfc apt repository](https://dqfc.github.io/apt/), which has other apps too.
+
+**Added it before it moved?** If your `micbogle.list` points to `dqfc.github.io/micbogle/apt`, run the
+commands above, then remove the old entry:
 
 ```bash
-sudo apt remove micbogle
 sudo rm /etc/apt/sources.list.d/micbogle.list /etc/apt/keyrings/micbogle.gpg
 ```
+
+To uninstall Micbogle, run `sudo apt remove micbogle`.
 
 ## Set up
 
