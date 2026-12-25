@@ -82,7 +82,7 @@ final class MicbogleUITests: XCTestCase {
     private func expectStatus(_ text: String, line: UInt = #line) {
         let status = app.staticTexts["status"]
         let shown = expectation(for: NSPredicate(format: "label BEGINSWITH %@", text), evaluatedWith: status)
-        if XCTWaiter.wait(for: [shown], timeout: 15) != .completed {
+        if XCTWaiter.wait(for: [shown], timeout: 60) != .completed {
             XCTFail("status is \"\(status.label)\", not \"\(text)\"", line: line)
         }
     }

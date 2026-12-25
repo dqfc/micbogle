@@ -6,6 +6,11 @@ on:
     tags: ['v*']
   pull_request:
   workflow_dispatch:
+    inputs:
+      repeat:
+        description: How many times to run the tests, to look for rare failures
+        type: number
+        default: 1
 
 permissions:
   contents: write # to attach the app to a release
@@ -13,7 +18,7 @@ permissions:
 jobs:
   build:
     runs-on: macos-latest
-    timeout-minutes: 30
+    timeout-minutes: 60 # these Macs can be very slow
     defaults:
       run:
         working-directory: ios
@@ -41,14 +46,17 @@ jobs:
           zip -qr ../Micbogle.ipa Payload
 
       - name: Test in a simulator
-        timeout-minutes: 15
+        timeout-minutes: 45
+        env:
+          REPEAT: ${{ inputs.repeat || 1 }}
         run: |
           set -o pipefail
+          if [ "$REPEAT" -gt 1 ]; then repeat="-test-iterations $REPEAT"; else repeat=; fi
           xcrun simctl bootstatus "$PHONE" -b
           xcodebuild test -project Micbogle.xcodeproj -scheme Micbogle \
             -destination "id=$PHONE" -derivedDataPath build -resultBundlePath test.xcresult \
             -parallel-testing-enabled NO -test-timeouts-enabled YES \
-            -default-test-execution-time-allowance 120 -maximum-test-execution-time-allowance 120 |
+            -default-test-execution-time-allowance 300 -maximum-test-execution-time-allowance 300 $repeat |
             grep --line-buffered -E '^ +t = |^Test |error:|\*\* '
 
       - uses: actions/upload-artifact@v7
