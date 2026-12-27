@@ -1,6 +1,7 @@
 # Micbogle
 
 Use your phone as a microphone on your computer. Any phone app below works with any computer app.
+An Android phone can also be a [gamepad for mGBA](#mgba-gamepad-android-and-windows) on Windows.
 
 Get everything from the [latest release](https://github.com/dqfc/micbogle/releases/latest), or see
 the [website](https://dqfc.github.io/micbogle/), which also explains how to install it with apt.
