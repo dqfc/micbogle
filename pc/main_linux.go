@@ -82,7 +82,7 @@ func keepUp(s *server, changed, stop <-chan struct{}) {
 			C.mic_remove()
 			ready = C.mic_create() == 0
 		}
-		if now := texts(ready, s.phone()); now != shown {
+		if now := texts(ready, s.mic.phone()); now != shown {
 			shown = now
 			status, detail := C.CString(now[0]), C.CString(now[1])
 			C.window_set(status, detail)

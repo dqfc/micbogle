@@ -6,6 +6,9 @@ on:
     tags: ['v*']
   pull_request:
   workflow_dispatch:
+    inputs:
+      version:
+        description: Version to show in the app, such as 1.1.0
 
 permissions:
   contents: write # to attach the APK to a release
@@ -38,6 +41,7 @@ jobs:
       - name: Build
         env:
           MICBOGLE_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          VERSION: ${{ inputs.version }}
         run: |
           case "$GITHUB_REF" in refs/tags/v*) export VERSION=${GITHUB_REF_NAME#v};; esac
           gradle --no-daemon lintRelease assembleRelease

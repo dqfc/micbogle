@@ -20,13 +20,9 @@ import android.os.Looper;
 import android.os.PowerManager;
 import android.os.Process;
 
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.OutputStream;
-import java.net.InetSocketAddress;
 import java.net.Socket;
-import java.nio.charset.StandardCharsets;
 
 /** Streams the microphone to the PC. A foreground service, so it keeps going with the screen off. */
 public class MicService extends Service {
@@ -142,19 +138,7 @@ public class MicService extends Service {
         void cancel() {
             cancelled = true;
             interrupt();
-            closeSocket();
-        }
-
-        private void closeSocket() {
-            Socket s = socket;
-            if (s == null) return;
-            // Closing can touch the network, which the main thread may not do.
-            new Thread(() -> {
-                try {
-                    s.close();
-                } catch (IOException ignored) {
-                }
-            }).start();
+            Connection.close(socket);
         }
 
         private void post(Status newStatus, int newError) {
@@ -200,22 +184,7 @@ public class MicService extends Service {
         }
 
         private void connect(Socket s) throws IOException, Fatal {
-            s.setTcpNoDelay(true);
-            // Enough to ride out a Wi-Fi stall, but not to pile up seconds of old sound.
-            s.setSendBufferSize(64 * 1024);
-            s.connect(new InetSocketAddress(address, Protocol.PORT), 4000);
-            // The PC sends a byte every second. Silence means it is gone.
-            s.setSoTimeout(4000);
-
-            byte[] name = Build.MODEL.getBytes(StandardCharsets.UTF_8);
-            int length = Math.min(name.length, 64);
-            ByteArrayOutputStream hello = new ByteArrayOutputStream();
-            hello.write(Protocol.MAGIC, 0, Protocol.MAGIC.length);
-            hello.write(length);
-            hello.write(name, 0, length);
-            s.getOutputStream().write(hello.toByteArray());
-
-            switch (s.getInputStream().read()) {
+            switch (Connection.open(s, address, Protocol.AS_MIC)) {
                 case Protocol.REPLY_OK:
                     return;
                 case Protocol.REPLY_BUSY:
@@ -248,7 +217,7 @@ public class MicService extends Service {
                 if (mic.getRecordingState() != AudioRecord.RECORDSTATE_RECORDING) {
                     throw new Fatal(R.string.error_mic);
                 }
-                watch(s);
+                Connection.watch(s);
                 OutputStream out = s.getOutputStream();
                 byte[] chunk = new byte[Protocol.CHUNK_BYTES];
                 while (!cancelled) {
@@ -261,24 +230,6 @@ public class MicService extends Service {
             } finally {
                 mic.release();
             }
-        }
-
-        /** Closes the socket, which ends stream(), as soon as the PC goes quiet. */
-        private void watch(Socket s) {
-            new Thread(() -> {
-                try {
-                    InputStream in = s.getInputStream();
-                    byte[] buf = new byte[64];
-                    while (in.read(buf) >= 0) {
-                        // Just a sign of life.
-                    }
-                } catch (IOException ignored) {
-                }
-                try {
-                    s.close();
-                } catch (IOException ignored) {
-                }
-            }, "mic-watch").start();
         }
     }
 }

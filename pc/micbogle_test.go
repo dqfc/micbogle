@@ -8,6 +8,7 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -97,14 +98,14 @@ func startServer(t *testing.T, open func(func()) (output, error)) (*server, stri
 	return s, l.Addr().String()
 }
 
-func dial(t *testing.T, from, addr, name string) (net.Conn, byte) {
+func dialAs(t *testing.T, kind byte, from, addr, name string) (net.Conn, byte) {
 	d := net.Dialer{LocalAddr: &net.TCPAddr{IP: net.ParseIP(from)}, Timeout: time.Second}
 	c, err := d.Dial("tcp4", addr)
 	if err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { c.Close() })
-	c.Write(append([]byte(magic), byte(len(name))))
+	c.Write(append([]byte(magic), kind, byte(len(name))))
 	c.Write([]byte(name))
 	c.SetReadDeadline(time.Now().Add(2 * time.Second))
 	reply := make([]byte, 1)
@@ -112,6 +113,10 @@ func dial(t *testing.T, from, addr, name string) (net.Conn, byte) {
 		t.Fatal(err)
 	}
 	return c, reply[0]
+}
+
+func dial(t *testing.T, from, addr, name string) (net.Conn, byte) {
+	return dialAs(t, asMic, from, addr, name)
 }
 
 func eventually(t *testing.T, what string, ok func() bool) {
@@ -133,7 +138,7 @@ func TestServer(t *testing.T) {
 	if reply != replyOK {
 		t.Fatalf("reply %q", reply)
 	}
-	eventually(t, "phone name shown", func() bool { return s.phone() == "Pixel 7" })
+	eventually(t, "phone name shown", func() bool { return s.mic.phone() == "Pixel 7" })
 	c.Write(make([]byte, chunkSamples*2*5))
 	eventually(t, "audio received", func() bool { out.mu.Lock(); defer out.mu.Unlock(); return out.got == chunkSamples*5 })
 
@@ -145,7 +150,7 @@ func TestServer(t *testing.T) {
 		t.Errorf("reconnecting phone got %q", reply)
 	}
 	again.Close()
-	eventually(t, "phone gone", func() bool { return s.phone() == "" })
+	eventually(t, "phone gone", func() bool { return s.mic.phone() == "" })
 	if !out.closed {
 		t.Error("output left open")
 	}
@@ -156,7 +161,7 @@ func TestServerWithoutDevice(t *testing.T) {
 	if _, reply := dial(t, "127.0.0.1", addr, "x"); reply != replyNoDevice {
 		t.Errorf("reply %q", reply)
 	}
-	eventually(t, "released", func() bool { return s.phone() == "" })
+	eventually(t, "released", func() bool { return s.mic.phone() == "" })
 }
 
 func TestDiscovery(t *testing.T) {
@@ -240,5 +245,79 @@ func TestJitterRidesOutStalls(t *testing.T) {
 	// Worse than the starting delay: a short gap or two, then it has adapted.
 	if gaps, delay := gapsWithStalls(400 * time.Millisecond); gaps > 60 || delay > 800 {
 		t.Errorf("400 ms stalls: %d gaps, %d ms delay", gaps, delay)
+	}
+}
+
+type keyEvent struct {
+	key  string
+	down bool
+	at   time.Time
+}
+
+type fakeKeyboard struct {
+	mu     sync.Mutex
+	events []keyEvent
+	closed bool
+}
+
+func (f *fakeKeyboard) press(key int, down bool) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.events = append(f.events, keyEvent{padKeys[key].key, down, time.Now()})
+	return nil
+}
+func (f *fakeKeyboard) close() { f.mu.Lock(); f.closed = true; f.mu.Unlock() }
+
+func (f *fakeKeyboard) String() string {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	var b strings.Builder
+	for _, e := range f.events {
+		b.WriteString(map[bool]string{true: "+", false: "-"}[e.down] + e.key + " ")
+	}
+	return b.String()
+}
+
+func TestPad(t *testing.T) {
+	keys, out := &fakeKeyboard{}, &fakeOutput{}
+	s, addr := startServer(t, func(func()) (output, error) { return out, nil })
+	s.openKeyboard = func() (keyboard, error) { return keys, nil }
+
+	c, reply := dialAs(t, asPad, "127.0.0.1", addr, "Pixel")
+	if reply != replyOK {
+		t.Fatalf("reply %q", reply)
+	}
+	// The same phone can be the microphone as well, but no other can be the pad.
+	if _, reply := dial(t, "127.0.0.1", addr, "Pixel"); reply != replyOK {
+		t.Errorf("microphone next to the pad got %q", reply)
+	}
+	if _, reply := dialAs(t, asPad, "127.0.0.2", addr, "other"); reply != replyBusy {
+		t.Errorf("second pad got %q, want busy", reply)
+	}
+	if s.pad.phone() != "Pixel" {
+		t.Errorf("pad is %q", s.pad.phone())
+	}
+
+	// A tap that arrives all at once, a repeat, then Up, Left and L held.
+	c.Write([]byte{1, 0, 0, 0, 0, 0, 0x60, 2, 0x60, 2})
+	want := "+x -x +Left +Up +a "
+	eventually(t, want, func() bool { return keys.String() == want })
+	keys.mu.Lock()
+	if held := keys.events[1].at.Sub(keys.events[0].at); held < shortestPress {
+		t.Errorf("tap lasted only %v", held)
+	}
+	keys.mu.Unlock()
+
+	c.Close()
+	want += "-Left -Up -a "
+	eventually(t, want, func() bool { return keys.String() == want })
+	eventually(t, "keyboard closed", func() bool { keys.mu.Lock(); defer keys.mu.Unlock(); return keys.closed })
+	eventually(t, "pad gone", func() bool { return s.pad.phone() == "" })
+}
+
+func TestPadWithoutKeyboard(t *testing.T) {
+	_, addr := startServer(t, nil)
+	if _, reply := dialAs(t, asPad, "127.0.0.1", addr, "x"); reply != replyNoDevice {
+		t.Errorf("reply %q", reply)
 	}
 }
