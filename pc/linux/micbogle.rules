@@ -1,0 +1,2 @@
+# Lets whoever is using this computer press keys on Wayland, for the mGBA gamepad.
+KERNEL=="uinput", SUBSYSTEM=="misc", TAG+="uaccess", OPTIONS+="static_node=uinput"

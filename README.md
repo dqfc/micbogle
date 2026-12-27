@@ -1,7 +1,7 @@
 # Micbogle
 
 Use your phone as a microphone on your computer. Any phone app below works with any computer app.
-An Android phone can also be a [gamepad for mGBA](#mgba-gamepad-android-and-windows) on Windows.
+The phone can also be a [gamepad for mGBA](#mgba-gamepad).
 
 Get everything from the [latest release](https://github.com/dqfc/micbogle/releases/latest), or see
 the [website](https://dqfc.github.io/micbogle/), which also explains how to install it with apt.
@@ -32,17 +32,27 @@ With both on the same Wi-Fi, open Micbogle on the computer and the phone, and ta
 phone finds the computer by itself; if it doesn't, type in the address shown on the computer. It
 keeps working with the phone's screen off.
 
-### mGBA gamepad (Android and Windows)
+### mGBA gamepad
 
 Tap **mGBA** instead of Connect, and the phone becomes a Game Boy Advance gamepad. On the computer,
 select the [mGBA](https://mgba.io) window. There is nothing to set up: Micbogle presses the keys mGBA
 uses by default (X, Z, A, S, Enter, Backspace and the arrows). They go to whichever window is
 selected, so keep that mGBA. This doesn't need VB-CABLE, and works next to the microphone.
 
+On Linux with Wayland, pressing keys needs a permission that the `.deb` sets up. With the `.tar.gz`,
+run this once and restart:
+
+```
+echo 'KERNEL=="uinput", SUBSYSTEM=="misc", TAG+="uaccess", OPTIONS+="static_node=uinput"' |
+  sudo tee /etc/udev/rules.d/60-micbogle.rules
+```
+
+It lets every program you run press keys, as programs on X11 and Windows always can.
+
 ### Privacy
 
 The sound and buttons go straight from phone to computer, unencrypted, and any phone on your network
-can connect while Micbogle is open on the computer. On Windows that includes pressing the keys above.
+can connect while Micbogle is open on the computer. That includes pressing the keys above.
 Use it on networks you trust.
 
 Windows and Android will warn about an unknown developer, because the apps have no paid certificate.

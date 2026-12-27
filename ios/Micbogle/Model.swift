@@ -15,6 +15,7 @@ final class Model: ObservableObject {
     private var discovery: Discovery?
     private var foundAddress: String?
     private var visible = false
+    private var padOpen = false
 
     var text: String {
         switch status {
@@ -45,6 +46,20 @@ final class Model: ObservableObject {
         }
     }
 
+    func openPad() {
+        let target = address.trimmingCharacters(in: .whitespaces)
+        if target.isEmpty || padOpen { return }
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        guard let root = scenes.flatMap(\.windows).first(where: \.isKeyWindow)?.rootViewController else { return }
+        UserDefaults.standard.set(target, forKey: Self.savedAddress)
+        padOpen = true
+        updateDiscovery()
+        root.present(PadController(address: target) { [weak self] in
+            self?.padOpen = false
+            self?.updateDiscovery()
+        }, animated: true)
+    }
+
     func disconnect() {
         session?.cancel()
     }
@@ -69,7 +84,7 @@ final class Model: ObservableObject {
     }
 
     private func updateDiscovery() {
-        guard visible, session == nil else {
+        guard visible, session == nil, !padOpen else {
             discovery?.stop()
             discovery = nil
             // Look again next time: the PC may have a new address by then.

@@ -17,6 +17,6 @@
     <string name="error_permission">Micbogle needs microphone access. Allow it in the app\'s settings.</string>
     <string name="pad" translatable="false">mGBA</string>
     <string name="pad_description">Game Boy Advance buttons</string>
-    <string name="error_no_pad">mGBA only works with Micbogle for Windows.</string>
+    <string name="error_no_pad">That PC doesn\'t let Micbogle press keys. On Linux, install Micbogle\'s .deb.</string>
     <string name="error_old">That PC has an older Micbogle. Update it to use mGBA.</string>
 </resources>

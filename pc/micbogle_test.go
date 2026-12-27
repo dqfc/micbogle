@@ -316,7 +316,8 @@ func TestPad(t *testing.T) {
 }
 
 func TestPadWithoutKeyboard(t *testing.T) {
-	_, addr := startServer(t, nil)
+	s, addr := startServer(t, nil)
+	s.openKeyboard = func() (keyboard, error) { return nil, errors.New("none") }
 	if _, reply := dialAs(t, asPad, "127.0.0.1", addr, "x"); reply != replyNoDevice {
 		t.Errorf("reply %q", reply)
 	}

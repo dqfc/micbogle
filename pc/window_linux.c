@@ -1,11 +1,16 @@
 #include "window_linux.h"
 
 #include <dlfcn.h>
+#include <semaphore.h>
 #include <stdlib.h>
 #include <string.h>
 
 // GTK is loaded while running, not linked, so building needs no GTK packages.
 typedef void widget;
+struct key { // GdkKeymapKey
+    unsigned code;
+    int layout, level;
+};
 #define GTK_FUNCTIONS(F) \
     F(int, gtk_init_check, (int *, char ***)) \
     F(widget *, gtk_window_new, (int)) \
@@ -28,6 +33,10 @@ typedef void widget;
     F(void, g_set_prgname, (const char *)) \
     F(char *, g_markup_printf_escaped, (const char *, ...)) \
     F(void, g_free, (void *)) \
+    F(void *, gdk_display_get_default, (void)) \
+    F(void *, gdk_keymap_get_for_display, (void *)) \
+    F(unsigned, gdk_keyval_from_name, (const char *)) \
+    F(int, gdk_keymap_get_entries_for_keyval, (void *, unsigned, struct key **, int *)) \
     F(unsigned, g_idle_add, (int (*)(void *), void *)) \
     F(unsigned long, g_signal_connect_data, (void *, const char *, void (*)(void), void *, void *, int))
 
@@ -97,3 +106,47 @@ static int quit(void *unused) {
 }
 
 void window_quit(void) { g_idle_add(quit, NULL); }
+
+// Where the keys are on a US keyboard, for layouts without Latin letters.
+static const struct {
+    const char *name;
+    int code;
+} us_keys[] = {
+    {"a", 38}, {"s", 39}, {"z", 52}, {"x", 53}, {"BackSpace", 22}, {"Return", 36},
+    {"Up", 111}, {"Left", 113}, {"Right", 114}, {"Down", 116},
+};
+
+struct lookup {
+    const char *name;
+    int code;
+    sem_t done;
+};
+
+static int look_up(void *data) {
+    struct lookup *l = data;
+    struct key *found = NULL;
+    int count = 0, layout = 0;
+    gdk_keymap_get_entries_for_keyval(gdk_keymap_get_for_display(gdk_display_get_default()),
+                                      gdk_keyval_from_name(l->name), &found, &count);
+    // Only a key that needs no Shift, from the user's first layout that has one.
+    for (int i = 0; i < count; i++) {
+        if (found[i].level == 0 && (!l->code || found[i].layout < layout)) {
+            l->code = found[i].code;
+            layout = found[i].layout;
+        }
+    }
+    g_free(found);
+    for (size_t i = 0; !l->code && i < sizeof us_keys / sizeof *us_keys; i++)
+        if (strcmp(us_keys[i].name, l->name) == 0) l->code = us_keys[i].code;
+    sem_post(&l->done);
+    return 0;
+}
+
+int window_key_code(const char *name) {
+    struct lookup l = {.name = name};
+    sem_init(&l.done, 0, 0);
+    g_idle_add(look_up, &l);
+    while (sem_wait(&l.done) != 0) {} // until it isn't just a signal
+    sem_destroy(&l.done);
+    return l.code;
+}

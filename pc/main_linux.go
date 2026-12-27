@@ -1,5 +1,6 @@
 // Micbogle for Linux: receives a phone's microphone and offers it to other
-// programs as a microphone called "Micbogle", for as long as it is open.
+// programs as a microphone called "Micbogle", for as long as it is open. A phone
+// can also be a gamepad for mGBA, by pressing keys here.
 package main
 
 /*
@@ -34,7 +35,7 @@ func main() {
 	}
 
 	changed := make(chan struct{}, 1)
-	s := &server{openOutput: openPlayer, onChange: func() {
+	s := &server{openOutput: openPlayer, openKeyboard: openKeys, onChange: func() {
 		select {
 		case changed <- struct{}{}:
 		default:
@@ -82,7 +83,7 @@ func keepUp(s *server, changed, stop <-chan struct{}) {
 			C.mic_remove()
 			ready = C.mic_create() == 0
 		}
-		if now := texts(ready, s.mic.phone()); now != shown {
+		if now := texts(ready, s); now != shown {
 			shown = now
 			status, detail := C.CString(now[0]), C.CString(now[1])
 			C.window_set(status, detail)
@@ -98,14 +99,16 @@ func keepUp(s *server, changed, stop <-chan struct{}) {
 	}
 }
 
-func texts(ready bool, phone string) [2]string {
+func texts(ready bool, s *server) [2]string {
+	connected, ok := s.connectedTexts("In your apps, choose “Micbogle” as the microphone.")
 	switch {
+	case ok:
+		return connected
 	case !ready:
-		return [2]string{"No sound system found", "Micbogle needs PipeWire or PulseAudio."}
-	case phone != "":
-		return [2]string{"Connected to " + phone, "In your apps, choose “Micbogle” as the microphone."}
+		return [2]string{"No sound system found",
+			"The microphone needs PipeWire or PulseAudio, but mGBA doesn't.\nPC address: " + localAddress()}
 	default:
 		return [2]string{"Waiting for your phone",
-			"Open Micbogle on your phone and tap Connect.\nPC address: " + localAddress()}
+			"Open Micbogle on your phone and tap Connect or mGBA.\nPC address: " + localAddress()}
 	}
 }

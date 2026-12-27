@@ -66,6 +66,67 @@ final class MicbogleUITests: XCTestCase {
         expectStatus("Can't reach the PC")
     }
 
+    func testPad() throws {
+        pc = try FakePC(reply: "K")
+        app.launch()
+        expectStatus("Found TEST-PC")
+        app.buttons["padButton"].tap()
+        let pad = app.otherElements["pad"]
+        XCTAssertTrue(pad.waitForExistence(timeout: 30))
+        eventually("connected as a gamepad") { self.pc.hello.starts(with: Array("MICB\u{2}".utf8)) }
+        eventually("turned to landscape") { pad.frame.width > pad.frame.height }
+
+        // The same proportions as in PadView.
+        let size = pad.frame.size
+        let unit = min(size.width / 20, size.height / 10, 40)
+        let middle = size.height - unit * 4.2
+        func at(_ x: CGFloat, _ y: CGFloat) -> XCUICoordinate {
+            pad.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x, dy: y))
+        }
+        let cross = CGPoint(x: unit * 3.9, y: middle)
+        for (bits, spot) in [
+            (0x001, at(size.width - unit * 2.5, middle - unit * 0.9)), // A
+            (0x002, at(size.width - unit * 5.8, middle + unit * 0.9)), // B
+            (0x004, at(size.width / 2 - unit * 1.6, size.height - unit * 1.4)), // Select
+            (0x008, at(size.width / 2 + unit * 1.6, size.height - unit * 1.4)), // Start
+            (0x010, at(cross.x + unit * 2, cross.y)), // Right
+            (0x020, at(cross.x - unit * 2, cross.y)), // Left
+            (0x040, at(cross.x, cross.y - unit * 2)), // Up
+            (0x080, at(cross.x, cross.y + unit * 2)), // Down
+            (0x100, at(size.width - unit * 3.2, middle - unit * 4.5)), // R
+            (0x200, at(unit * 3.2, middle - unit * 4.5)), // L
+            (0x003, at(size.width - unit * 4.15, middle)), // A and B
+            (0x050, at(cross.x + unit * 1.5, cross.y - unit * 1.5)), // Up and Right
+        ] as [(UInt16, XCUICoordinate)] {
+            pc.forgetButtons()
+            spot.tap()
+            eventually("only \(String(bits, radix: 16)) pressed and released") {
+                let seen = self.pc.buttons.drop { $0 == 0 }
+                return seen.first == bits && seen.last == 0 && Set(seen) == [bits, 0]
+            }
+        }
+        let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        shot.name = "pad"
+        shot.lifetime = .keepAlways
+        add(shot)
+
+        // Reconnects by itself.
+        pc.hangUp()
+        pc.forgetButtons()
+        eventually("reconnected") { !self.pc.buttons.isEmpty }
+
+        app.buttons["padClose"].tap()
+        expectStatus("Found TEST-PC")
+    }
+
+    private func eventually(_ what: String, line: UInt = #line, _ ok: () -> Bool) {
+        let end = Date() + 30
+        while !ok() {
+            if Date() > end { return XCTFail("never \(what)", line: line) }
+            Thread.sleep(forTimeInterval: 0.1)
+        }
+    }
+
     private var address: XCUIElement { app.textFields["address"] }
 
     private func tapConnect() {
@@ -96,9 +157,16 @@ private final class FakePC {
     private var phone: NWConnection?
     private var received = Data()
     private var count = 0
+    private var stream = Data()
 
     var hello: Data { queue.sync { received } }
     var audioBytes: Int { queue.sync { count } }
+    /// What the gamepad has sent.
+    var buttons: [UInt16] {
+        let bytes = queue.sync { [UInt8](stream) }
+        return stride(from: 0, to: bytes.count - 1, by: 2).map { UInt16(bytes[$0]) | UInt16(bytes[$0 + 1]) << 8 }
+    }
+    func forgetButtons() { queue.sync { stream = Data() } }
 
     init(reply: String) throws {
         self.reply = reply
@@ -151,6 +219,7 @@ private final class FakePC {
         connection.receive(minimumIncompleteLength: 1, maximumLength: 65536) { [weak self] data, _, done, error in
             guard let self else { return }
             self.count += data?.count ?? 0
+            if self.received.dropFirst(4).first == 2 { self.stream += data ?? Data() }
             if !done && error == nil { self.listen(connection) }
         }
     }

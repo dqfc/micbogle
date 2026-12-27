@@ -59,8 +59,8 @@ type keyboard interface {
 
 type server struct {
 	openOutput   func(failed func()) (output, error)
-	openKeyboard func() (keyboard, error) // nil where phones can't be gamepads
-	onChange     func()                   // called whenever mic.phone() or pad.phone() changes
+	openKeyboard func() (keyboard, error)
+	onChange     func() // called whenever mic.phone() or pad.phone() changes
 
 	mic, pad slot
 }
@@ -122,10 +122,6 @@ func (s *server) handle(conn net.Conn) {
 	}()
 
 	if kind == asPad {
-		if s.openKeyboard == nil {
-			conn.Write([]byte{replyNoDevice})
-			return
-		}
 		keys, err := s.openKeyboard()
 		if err != nil {
 			conn.Write([]byte{replyNoDevice})
@@ -282,6 +278,23 @@ func receiveButtons(conn net.Conn, keys keyboard) {
 			return
 		}
 	}
+}
+
+// connectedTexts is what the window says while a phone is connected.
+func (s *server) connectedTexts(micHelp string) (texts [2]string, connected bool) {
+	mic, pad := s.mic.phone(), s.pad.phone()
+	const padHelp = "Select the mGBA window to play."
+	switch {
+	case mic == "" && pad == "":
+		return texts, false
+	case pad == "":
+		return [2]string{"Connected to " + mic, micHelp}, true
+	case mic == "":
+		return [2]string{"Connected to " + pad, padHelp}, true
+	case mic != pad:
+		mic += " and " + pad
+	}
+	return [2]string{"Connected to " + mic, micHelp + "\n" + padHelp}, true
 }
 
 // answerDiscovery tells phones on the network that this PC is here.

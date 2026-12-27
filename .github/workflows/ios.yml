@@ -62,7 +62,7 @@ jobs:
             grep --line-buffered -E '^ +t = |^Test |error:|\*\* '
 
       - uses: actions/upload-artifact@v7
-        if: failure()
+        if: ${{ !cancelled() }} # also has a picture of the gamepad
         with:
           name: iOS-test-results
           path: ios/test.xcresult

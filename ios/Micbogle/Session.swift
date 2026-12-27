@@ -96,7 +96,7 @@ final class Session {
     }
 
     private func greet(_ connection: NWConnection) {
-        connection.send(content: Wire.hello(name: phoneName), completion: .idempotent)
+        connection.send(content: Wire.hello(.microphone, name: phoneName), completion: .idempotent)
         listen(connection)
     }
 

@@ -44,6 +44,17 @@ struct ContentView: View {
             }
             .buttonStyle(.borderedProminent)
             .accessibilityIdentifier("button")
+
+            Button {
+                typing = false
+                model.openPad()
+            } label: {
+                Text("mGBA")
+                    .font(.headline)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+            }
+            .buttonStyle(.borderless)
+            .accessibilityIdentifier("padButton")
         }
         .padding(32)
         .frame(maxWidth: 480)

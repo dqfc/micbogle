@@ -43,6 +43,17 @@ jobs:
           pkill -x micbogle; sleep 2
           ! pactl list short modules | grep micbogle
 
+      - name: Check the gamepad on Wayland
+        run: |
+          udevadm info /dev/uinput | grep ':uaccess:' # as the .deb's rule says
+          sudo chmod 666 /dev/uinput # nobody is logged in here for the rule to apply to
+          sudo apt-get install -yq weston
+          export XDG_RUNTIME_DIR=$(mktemp -d) WAYLAND_DISPLAY=wayland-check
+          weston --backend=headless-backend.so --socket=$WAYLAND_DISPLAY & sleep 3
+          micbogle & sleep 3
+          sudo python3 pc/linux/check_pad.py
+          pkill -x micbogle; pkill -x weston
+
       - uses: actions/upload-artifact@v7
         with:
           name: Micbogle-Linux

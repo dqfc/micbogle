@@ -260,24 +260,12 @@ func windowProc(hwnd uintptr, msg uint32, wParam, lParam uintptr) uintptr {
 
 func (a *app) refresh() {
 	_, installed := findCable()
-	mic, pad := a.server.mic.phone(), a.server.pad.phone()
-	const (
-		micHelp = "In your apps, choose “CABLE Output” as the microphone."
-		padHelp = "Select the mGBA window to play."
-	)
+	connected, ok := a.server.connectedTexts("In your apps, choose “CABLE Output” as the microphone.")
 
 	var status, detail string
 	switch {
-	case mic != "" && pad != "":
-		status = "Connected to " + mic
-		if pad != mic {
-			status += " and " + pad
-		}
-		detail = micHelp + "\n" + padHelp
-	case mic != "":
-		status, detail = "Connected to "+mic, micHelp
-	case pad != "":
-		status, detail = "Connected to "+pad, padHelp
+	case ok:
+		status, detail = connected[0], connected[1]
 	case !installed && a.installing:
 		status = "Finish the VB-CABLE setup"
 		detail = "Then restart Windows and open Micbogle again."
