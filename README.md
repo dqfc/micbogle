@@ -31,15 +31,25 @@ With both on the same Wi-Fi, open Micbogle on the computer and the phone, and ta
 phone finds the computer by itself; if it doesn't, type in the address shown on the computer. It
 keeps working with the phone's screen off.
 
-The sound goes straight from phone to computer, unencrypted, and any phone on your network can
-connect while Micbogle is open on the computer. Use it on networks you trust.
+### mGBA gamepad (Android and Windows)
+
+Tap **mGBA** instead of Connect, and the phone becomes a Game Boy Advance gamepad. On the computer,
+select the [mGBA](https://mgba.io) window. There is nothing to set up: Micbogle presses the keys mGBA
+uses by default (X, Z, A, S, Enter, Backspace and the arrows). They go to whichever window is
+selected, so keep that mGBA. This doesn't need VB-CABLE, and works next to the microphone.
+
+### Privacy
+
+The sound and buttons go straight from phone to computer, unencrypted, and any phone on your network
+can connect while Micbogle is open on the computer. On Windows that includes pressing the keys above.
+Use it on networks you trust.
 
 Windows and Android will warn about an unknown developer, because the apps have no paid certificate.
 
 ## Building
 
 GitHub builds every push: see the **Actions** tab, under a run's *Artifacts*. Pushing a tag such as
-`v1.1.0` publishes a release with that version.
+`v1.1.0` publishes a release with that version. To build without a release, use **Run workflow** there.
 
 - `android/` and `ios/` are the phone apps.
 - `pc/` is the Windows and Linux app, in Go. Linux needs `libpulse-dev` to build.

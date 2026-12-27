@@ -1,5 +1,6 @@
 // Micbogle for Windows: receives a phone's microphone and plays it into
-// VB-CABLE, which other programs see as a microphone.
+// VB-CABLE, which other programs see as a microphone. A phone can also be a
+// gamepad for mGBA, by pressing keys here.
 package main
 
 import (
@@ -125,8 +126,9 @@ func main() {
 		fail("Micbogle can't start. Is it already open?\n\n" + err.Error())
 	}
 	ui.server = &server{
-		openOutput: openPlayer,
-		onChange:   func() { pPostMessage.Call(ui.window, wmRefresh, 0, 0) },
+		openOutput:   openPlayer,
+		openKeyboard: openKeys,
+		onChange:     func() { pPostMessage.Call(ui.window, wmRefresh, 0, 0) },
 	}
 	createWindow()
 	ui.refresh()
@@ -258,22 +260,33 @@ func windowProc(hwnd uintptr, msg uint32, wParam, lParam uintptr) uintptr {
 
 func (a *app) refresh() {
 	_, installed := findCable()
-	phone := a.server.phone()
+	mic, pad := a.server.mic.phone(), a.server.pad.phone()
+	const (
+		micHelp = "In your apps, choose “CABLE Output” as the microphone."
+		padHelp = "Select the mGBA window to play."
+	)
 
 	var status, detail string
 	switch {
+	case mic != "" && pad != "":
+		status = "Connected to " + mic
+		if pad != mic {
+			status += " and " + pad
+		}
+		detail = micHelp + "\n" + padHelp
+	case mic != "":
+		status, detail = "Connected to "+mic, micHelp
+	case pad != "":
+		status, detail = "Connected to "+pad, padHelp
 	case !installed && a.installing:
 		status = "Finish the VB-CABLE setup"
 		detail = "Then restart Windows and open Micbogle again."
 	case !installed:
 		status = "One thing to install"
-		detail = "Windows needs a virtual microphone device first."
-	case phone != "":
-		status = "Connected to " + phone
-		detail = "In your apps, choose “CABLE Output” as the microphone."
+		detail = "Needed for the microphone, but not for mGBA.\nPC address: " + localAddress()
 	default:
 		status = "Waiting for your phone"
-		detail = "Open Micbogle on your phone and tap Connect.\nPC address: " + localAddress()
+		detail = "Open Micbogle on your phone and tap Connect or mGBA.\nPC address: " + localAddress()
 	}
 	if now := [2]string{status, detail}; now != a.shown {
 		a.shown = now

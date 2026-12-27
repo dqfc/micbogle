@@ -35,6 +35,7 @@ public class MainActivity extends Activity {
             address.setText(prefs().getString(PREF_ADDRESS, ""));
         }
         button.setOnClickListener(v -> onButton());
+        findViewById(R.id.pad_button).setOnClickListener(v -> onPadButton());
     }
 
     @Override
@@ -60,10 +61,7 @@ public class MainActivity extends Activity {
             MicService.stop(this);
             return;
         }
-        if (address.getText().toString().trim().isEmpty()) {
-            address.requestFocus();
-            return;
-        }
+        if (!hasTarget()) return;
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(Build.VERSION.SDK_INT >= 33
                     ? new String[]{Manifest.permission.RECORD_AUDIO, Manifest.permission.POST_NOTIFICATIONS}
@@ -71,6 +69,17 @@ public class MainActivity extends Activity {
             return;
         }
         connect();
+    }
+
+    private void onPadButton() {
+        if (hasTarget()) PadActivity.start(this, takeTarget());
+    }
+
+    /** Whether there is a PC to connect to. If not, asks for its address. */
+    private boolean hasTarget() {
+        if (!address.getText().toString().trim().isEmpty()) return true;
+        address.requestFocus();
+        return false;
     }
 
     @Override
@@ -88,10 +97,15 @@ public class MainActivity extends Activity {
 
     private void connect() {
         permissionDenied = false;
+        MicService.start(this, takeTarget());
+    }
+
+    /** The PC's address, which is also remembered for next time. */
+    private String takeTarget() {
         String target = address.getText().toString().trim();
         prefs().edit().putString(PREF_ADDRESS, target).apply();
         getSystemService(InputMethodManager.class).hideSoftInputFromWindow(address.getWindowToken(), 0);
-        MicService.start(this, target);
+        return target;
     }
 
     private void update() {
