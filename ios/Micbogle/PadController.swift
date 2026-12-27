@@ -35,6 +35,7 @@ final class PadController: UIViewController {
         let close = UIButton(type: .system, primaryAction: UIAction(title: "Disconnect") { [weak self] _ in
             self?.dismiss(animated: true)
         })
+        close.tintColor = PadView.heldColor // the accent colour is too dark here
         close.accessibilityIdentifier = "padClose"
         status.accessibilityIdentifier = "padStatus"
         status.font = .preferredFont(forTextStyle: .callout)

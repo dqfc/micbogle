@@ -18,7 +18,7 @@ final class PadView: UIView {
     }
 
     private static let buttonColor = UIColor(red: 0.18, green: 0.23, blue: 0.22, alpha: 1)
-    private static let heldColor = UIColor(red: 0.50, green: 0.84, blue: 0.75, alpha: 1)
+    static let heldColor = UIColor(red: 0.50, green: 0.84, blue: 0.75, alpha: 1)
     private static let labelColor = UIColor(red: 0.89, green: 0.94, blue: 0.92, alpha: 1)
     private static let heldLabelColor = UIColor(red: 0, green: 0.22, blue: 0.17, alpha: 1)
 
